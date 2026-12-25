@@ -1,0 +1,13 @@
+{
+  "formato": 1,
+  "familia": "windows",
+  "equipo": "VIEJO-01",
+  "fecha": "2026-12-01T09:00:00",
+  "sistema": "Microsoft Windows Server 2008 R2 Standard",
+  "compilacion": "7601.28117",
+  "roles": [
+    "Web-Server"
+  ],
+  "sql": [],
+  "falta_reiniciar": false
+}

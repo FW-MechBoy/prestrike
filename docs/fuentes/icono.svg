@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256">
+<!-- De acá sale prestrike/prestrike.ico: el escudo, el rayo que lo parte y el desfasaje rosa y celeste de la portada. -->
+<defs>
+<linearGradient id="f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d1d2b"/><stop offset="1" stop-color="#08080d"/></linearGradient>
+<linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff04d"/><stop offset="1" stop-color="#ffd000"/></linearGradient>
+<pattern id="p" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="2.6" fill="#ff2e88"/></pattern>
+<linearGradient id="d" x1="1" y1="0" x2=".35" y2=".65"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+<mask id="m"><rect width="256" height="256" fill="url(#d)"/></mask>
+<path id="e" d="M128 38 208 66v62c0 48-34 77-80 94-46-17-80-46-80-94V66z"/>
+<path id="r" d="M152 28 82 140h40l-20 92 78-122h-44z"/>
+</defs>
+<rect x="6" y="6" width="244" height="244" rx="54" fill="url(#f)"/><rect class="fino" x="6" y="6" width="244" height="244" rx="54" fill="url(#p)" mask="url(#m)" opacity=".75"/>
+<rect x="8.500" y="8.500" width="239" height="239" rx="51.500" fill="none" stroke="#3a3a52" stroke-width="5"/>
+<use class="fino" xlink:href="#e" fill="#ff2e88" x="-9" y="7"/><use class="fino" xlink:href="#e" fill="#19e3ff" x="9" y="-7"/>
+<use xlink:href="#e" fill="url(#a)"/>
+<use xlink:href="#r" fill="#0a0a0f" stroke="#0a0a0f" stroke-width="22" stroke-linejoin="miter"/><use xlink:href="#r" fill="#fff"/>
+</svg>

@@ -1,0 +1,14 @@
+{
+  "formato": 1,
+  "familia": "windows",
+  "equipo": "WEB-01",
+  "fecha": "2026-12-01T09:00:00",
+  "sistema": "Microsoft Windows Server 2019 Standard",
+  "compilacion": "17763.9487",
+  "roles": [
+    "Web-Server",
+    "FileAndStorage-Services"
+  ],
+  "sql": [],
+  "falta_reiniciar": true
+}

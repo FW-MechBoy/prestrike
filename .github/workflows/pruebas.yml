@@ -1,0 +1,193 @@
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+        python: ["3.9", "3.13"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install ruff==0.17.8
+      - run: ruff check .
+      - run: python -X utf8 -m unittest
+      - name: El recolector corre y el archivo se entiende
+        run: python -X utf8 -c "import pathlib; from prestrike import __main__, motor; __main__.recolectar(pathlib.Path('.')); print(motor.leer(next(pathlib.Path('.').glob('versiones-*')))['sistema'])"
+      - name: Lee un Debian de verdad y lo compara con la lista de Debian
+        if: runner.os == 'Linux'
+        run: |
+          mkdir debian
+          docker run --rm -i debian:12.5 sh -s -- - < recolectores/recolectar.sh > debian/versiones-viejo.txt
+          docker run --rm -i debian:12 sh -c 'apt-get -qq update && apt-get -qq -y upgrade >/dev/null 2>&1; sh -s -- -' < recolectores/recolectar.sh > debian/versiones-nuevo.txt
+          python - <<'FIN'
+          import pathlib
+          from prestrike import motor
+          listas = {"debian": motor.compactar_debian(motor.leer_debian(motor._bajar(motor.DEBIAN))), "kev": [], "epss": {}}
+          n = {}
+          for f in pathlib.Path("debian").iterdir():
+              r = motor.revisar(motor.leer(f), listas)
+              n[f.stem] = len(r["confirmadas"])
+              print(f.stem, r["sistema"], n[f.stem], [(v["cve"], v["parche"]) for v in r["confirmadas"]][:4], r["sin_parche"], r["sin_confirmar"])
+          assert n["versiones-viejo"] > 10 > n["versiones-nuevo"]
+          FIN
+      - name: Lee un Arch viejo y un CentOS de verdad
+        if: runner.os == 'Linux'
+        run: |
+          mkdir otros
+          docker run --rm -i archlinux:base-20250413.0.335299 sh -s -- - < recolectores/recolectar.sh > otros/versiones-arch.txt &
+          docker run --rm -i quay.io/centos/centos:stream9 sh -s -- - < recolectores/recolectar.sh > otros/versiones-centos.txt &
+          wait
+          python - <<'FIN'
+          import json
+          import pathlib
+          from prestrike import motor
+          listas = {"arch": motor.compactar_arch(json.loads(motor._bajar(motor.ARCH))), "kev": [], "epss": {}}
+          arch, centos = (motor.revisar(motor.leer(pathlib.Path(f"otros/versiones-{n}.txt")), listas) for n in ("arch", "centos"))
+          print([(v["cve"], v["parche"]) for v in arch["confirmadas"]], arch["sin_confirmar"], centos["sin_confirmar"])
+          assert arch["confirmadas"] and centos["sin_confirmar"] == [("sin_avisos", "")]          # un CentOS sin avisos no es un CentOS al dia
+          FIN
+      - name: Entra por SSH con contraseña a un Linux de verdad
+        if: runner.os == 'Linux'
+        run: |
+          clave="p%q $RANDOM\"'z"
+          sudo useradd -m -s /bin/bash lector
+          echo "lector:$clave" | sudo chpasswd
+          echo 'PasswordAuthentication yes' | sudo tee /etc/ssh/sshd_config.d/00-prueba.conf
+          sudo systemctl restart ssh
+          CLAVE="$clave" python - <<'FIN'
+          import os, pathlib, tempfile
+          from prestrike import linux, motor
+          for clave, esperado in ((os.environ["CLAVE"], ""), ("otra", "afuera")):
+              with tempfile.TemporaryDirectory() as d:
+                  visto = []
+                  linux.leer([("", "127.0.0.1", "Linux")], linux.Acceso([], "lector", clave), pathlib.Path(d), lambda e, m: visto.append(m))
+                  s = motor.leer(next(pathlib.Path(d).glob("versiones-*")))
+                  print(s["equipo"], s["sistema"], len(s.get("paquetes", [])), visto)
+                  assert visto == [esperado] and (len(s["paquetes"]) > 1) != bool(esperado)          # rechazada: solo su SSH
+          FIN
+          test -z "$(sudo find /home/lector -name 'versiones-*')"
+      - name: Entra a un Linux con la sesion del dominio, sin contrasena
+        if: runner.os == 'Linux'
+        run: |
+          export DEBIAN_FRONTEND=noninteractive; sudo apt-get -qq update; sudo apt-get -qq install -y krb5-kdc krb5-admin-server krb5-user >/dev/null
+          printf '[libdefaults]\ndefault_realm = LAB.LOCAL\nrdns = false\n[realms]\nLAB.LOCAL = {\nkdc = 127.0.0.1\n}\n[domain_realm]\nsrv.lab.local = LAB.LOCAL\n' | sudo tee /etc/krb5.conf >/dev/null
+          echo '127.0.0.1 srv.lab.local' | sudo tee -a /etc/hosts
+          sudo kdb5_util create -s -r LAB.LOCAL -P maestra >/dev/null; sudo systemctl restart krb5-kdc
+          sudo kadmin.local -q 'addprinc -pw prueba lector' >/dev/null
+          sudo kadmin.local -q 'addprinc -randkey host/srv.lab.local' >/dev/null; sudo kadmin.local -q 'ktadd host/srv.lab.local' >/dev/null
+          printf 'GSSAPIAuthentication yes\nGSSAPIStrictAcceptorCheck no\n' | sudo tee /etc/ssh/sshd_config.d/01-sesion.conf; sudo systemctl restart ssh
+          cat > sesion.py <<'FIN'
+          import pathlib, sys, tempfile
+          from prestrike import linux, motor
+          with tempfile.TemporaryDirectory() as d:
+              visto = []
+              linux.leer([("SRV", "srv.lab.local", "")], linux.Acceso(), pathlib.Path(d), lambda e, m: visto.append(m))
+              s = motor.leer(next(pathlib.Path(d).glob("versiones-*")))
+              print(visto, s["sistema"], s["paquetes"][:1], len(s["paquetes"]))
+              assert visto == [sys.argv[1]] and (len(s["paquetes"]) > 1) != bool(sys.argv[1])
+          FIN
+          export USERNAME=lector USERDNSDOMAIN=LAB.LOCAL PYTHONPATH=.
+          python sesion.py afuera          # todavia sin sesion: solo lo que se ve desde afuera
+          echo prueba | kinit lector; klist
+          python sesion.py ''
+          rm sesion.py
+      - name: El acceso remoto lee un equipo y anota el que no contesta
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          Stop-Service WinRM -Force          # asi viene un Windows 10 u 11: tiene que leerlo igual, por WMI
+          .\recolectores\recolectar_dominio.ps1 -Destino wmi -Equipos localhost,noexiste.invalid
+          Get-Content wmi\diagnostico.txt
+          Enable-PSRemoting -Force -SkipNetworkProfileCheck | Out-Null
+          .\recolectores\recolectar_dominio.ps1 -Destino dominio -Equipos localhost,noexiste.invalid
+          Get-Content dominio\diagnostico.txt
+          python -X utf8 -c "import pathlib; from prestrike import motor; a, b = ({s['equipo']: s for s in map(motor.leer, pathlib.Path(d).glob('versiones-*'))} for d in ('wmi', 'dominio')); print(a, b); assert a['localhost']['compilacion'] == b['localhost']['compilacion'] and a['localhost']['falta_reiniciar'] == b['localhost']['falta_reiniciar'] and a['noexiste.invalid']['motivo'] == b['noexiste.invalid']['motivo'] == 'nombre'"
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Busca los parches de un equipo, a distancia y en el propio, y no deja nada
+        if: runner.os == 'Windows'
+        timeout-minutes: 12
+        shell: powershell
+        run: |
+          Set-Service wuauserv -StartupType Manual
+          foreach ($e in 'localhost', '.') {
+            .\recolectores\instalar_parches.ps1 -Equipo $e -SoloBuscar *>&1 | Tee-Object -Variable s
+            if ("$s" -notmatch '"paso":\s*"listo"') { exit 1 }
+            if (Get-ScheduledTask | Where-Object TaskName -eq 'Prestrike - Parches') { throw 'quedo la tarea' }
+          }
+
+  instalador:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Se instala, revisa solo, avisa y se va sin dejar nada
+        shell: powershell
+        run: |
+          $d = "$env:ProgramFiles\Prestrike"
+          function Avisos { @(Get-EventLog -LogName Application -Source Prestrike -ErrorAction SilentlyContinue) }
+          function Revisar($esperado, $avisos) {
+            do { Start-Sleep 3 } while ((Get-ScheduledTask Prestrike).State -eq 'Running')
+            $r = (Get-ScheduledTaskInfo Prestrike).LastTaskResult; $n = (Avisos).Count
+            "Resultado de la tarea: $r. Avisos hasta ahora: $n"
+            if ($n -ne $avisos) { Start-Sleep 10; "Diez segundos despues: $((Avisos).Count)"; & "$d\python\python.exe" -m prestrike --programado --salida "$env:TEMP\otra"; "Directo: $LASTEXITCODE" }
+            if ($r -notin $esperado -or $n -ne $avisos -or -not (Test-Path "$d\informe\informe.html")) { Avisos | Format-List; throw 'No reviso como se esperaba' }
+          }
+          .\instalar.ps1
+          if ($LASTEXITCODE) { exit 1 }
+          Revisar 0 0                       # la maquina de GitHub tiene los parches al dia
+          $guion = "$d\recolectores\recolectar.ps1"          # ahora dice ser un Windows sin ningun parche
+          $bueno = Get-Content $guion -Raw
+          foreach ($vez in 1..3) {          # sano y con fallas, tres veces: cada cambio deja un aviso
+            Set-Content $guion $bueno.Replace('$($v.CurrentBuild).$ubr', '$($v.CurrentBuild).1')
+            Start-ScheduledTask Prestrike; Start-Sleep 3
+            Revisar 1 $vez
+            if ($vez -lt 3) { Set-Content $guion $bueno; Start-ScheduledTask Prestrike; Start-Sleep 3; Revisar 0 $vez }
+          }
+          (Avisos)[0] | Format-List EventID, EntryType, Message
+          Start-ScheduledTask Prestrike; Start-Sleep 3
+          Revisar 1 3                       # sigue igual: no repite el aviso
+          icacls "$d\informe"
+          if (-not (Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Prestrike.lnk")) { throw 'Falta el acceso directo' }
+          # El informe lo crea un administrador y lo abre un navegador sin ese permiso. El control es una carpeta que de verdad esta cerrada.
+          $i = "$env:PUBLIC\inf"; $c = "$env:PUBLIC\cerrada"; New-Item -ItemType Directory $c | Out-Null; Set-Content "$c\informe.html" x
+          icacls $c /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' | Out-Null
+          & "$d\python\python.exe" -m prestrike "$PWD\ejemplo" --programado --salida $i
+          function Abre($carpeta) {
+            Remove-Item "$env:PUBLIC\leido.txt" -ErrorAction SilentlyContinue
+            runas /trustlevel:0x20000 "cmd /c (type $carpeta\informe.html >nul 2>nul && echo SI || echo NO) > $env:PUBLIC\leido.txt" | Out-Null
+            Start-Sleep 5; (Get-Content "$env:PUBLIC\leido.txt").Trim()
+          }
+          icacls $i
+          $informe = Abre $i; $control = Abre $c
+          "Sin permiso de administrador: informe $informe, carpeta cerrada $control"
+          if ($informe -ne 'SI' -or $control -ne 'NO') { throw 'El navegador no podria abrir el informe' }
+          # La ventana, abierta como administrador desde el acceso directo
+          $l = (New-Object -ComObject WScript.Shell).CreateShortcut("$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Prestrike.lnk")
+          "$($l.TargetPath) $($l.Arguments)"
+          foreach ($vez in 1..4) {          # varias veces: el cierre depende de lo que justo este pidiendo la pagina
+            Start-Process $l.TargetPath $l.Arguments -WorkingDirectory $l.WorkingDirectory
+            Start-Sleep 12
+            $v = Get-Process msedge, chrome -ErrorAction SilentlyContinue | Where-Object MainWindowTitle -like 'Prestrike*'
+            $v | Format-Table Name, MainWindowTitle
+            if (-not $v) { throw 'No abrio la ventana' }
+            $v | ForEach-Object { $_.CloseMainWindow() } | Out-Null
+            Start-Sleep 8
+            if (Get-Process pythonw -ErrorAction SilentlyContinue) { throw 'Prestrike sigue corriendo con la ventana cerrada' }
+          }
+          & "$d\instalar.ps1" -Quitar
+          if (Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Prestrike*.lnk") { throw 'Quedaron accesos' }
+          if ((Test-Path $d) -or (Get-ScheduledTask Prestrike -ErrorAction SilentlyContinue)) { throw 'Quedaron restos' }

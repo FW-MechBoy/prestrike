@@ -1,0 +1,19 @@
+{
+  "formato": 1,
+  "familia": "windows",
+  "equipo": "SQL-01",
+  "fecha": "2026-12-01T09:00:00",
+  "sistema": "Microsoft Windows Server 2022 Standard",
+  "compilacion": "20348.6019",
+  "roles": [
+    "FileAndStorage-Services"
+  ],
+  "sql": [
+    {
+      "instancia": "MSSQLSERVER",
+      "version": "16.0.4300.1",
+      "edicion": "Standard Edition"
+    }
+  ],
+  "falta_reiniciar": false
+}

@@ -1,0 +1,10 @@
+[project]
+name = "prestrike"
+version = "1.0.0"
+description = "Confirma qué vulnerabilidades tiene un servidor por su versión instalada"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+
+[tool.ruff]
+line-length = 200

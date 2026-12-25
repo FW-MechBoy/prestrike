@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>Portada de Prestrike</title>
+<!-- Se abre con ?en para la versión en inglés y con ?previa para la vista previa de redes (1280 x 640). -->
+<style>
+*{box-sizing:border-box;margin:0}body{width:1280px;height:560px;background:#0a0a0f;color:#f1f1f6;font-family:"Cascadia Mono",Consolas,monospace;display:grid;grid-template-columns:660px 1fr;overflow:hidden;position:relative}
+body.previa{height:640px}
+body::before{content:"";position:absolute;inset:0;background:radial-gradient(#ff2e88 2.6px,#0000 3px) 0 0/13px 13px;-webkit-mask:linear-gradient(215deg,#000 0,#0000 46%)}
+body::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;background:linear-gradient(115deg,#ff2e88 0 38%,#0000 38% 39%,#ffe600 39% 46%,#0000 46% 47%,#19e3ff 47%)}
+.izq{padding:0 0 0 56px;align-self:center;z-index:1}
+.marca{display:inline-flex;gap:10px;align-items:center;font:700 29px/1 Bahnschrift,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#0a0a0f;background:#ffe600;padding:10px 20px 8px 14px;transform:rotate(-2.5deg);clip-path:polygon(0 6%,2% 0,99% 3%,98% 38%,100% 60%,98.6% 100%,1% 96%,1.6% 55%)}.marca svg{width:30px;stroke:#0a0a0f}
+h1{position:relative;font:700 118px/.88 Bahnschrift,"Arial Narrow",Impact,sans-serif;font-stretch:75%;text-transform:uppercase;letter-spacing:-.015em;margin:26px 0 24px;color:#fff;text-shadow:-5px 0 #ff2e88,5px 0 #19e3ff}
+h1::before,h1::after{content:attr(data-t);position:absolute;inset:0;background:#0a0a0f}
+h1::before{clip-path:inset(15% 0 80.5% 0);transform:translateX(16px);color:#19e3ff;text-shadow:none}
+h1::after{clip-path:inset(84% 0 11.5% 0);transform:translateX(-14px);color:#ff2e88;text-shadow:none}
+.izq p{font-size:18.5px;line-height:1.5;color:#c9c9d8;max-width:31em}
+.der{align-self:center;margin:0 52px 0 16px;background:#12121b;border:2px solid #fff;padding:4px 26px;transform:rotate(1.6deg);box-shadow:-9px 9px 0 #ff2e88,9px -9px 0 #19e3ff;z-index:1}
+.fila{padding:19px 0;border-bottom:2px dashed #2f2f44}.fila:last-child{border:0}
+.fila header{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:12px}.fila header span{font:700 17px/1 Bahnschrift,sans-serif;text-transform:uppercase;padding:6px 10px 4px}
+.v{display:grid;grid-template-columns:1fr 30px 1fr;align-items:end;font:600 26px/1 "Cascadia Mono",Consolas,monospace}
+.v small{display:block;font-size:14px;font-weight:400;color:#a5a5ba;margin-bottom:8px}.v i{font-style:normal;color:#a5a5ba}
+.r{color:#ff4f9a}.fr{background:#ff2e88;color:#0a0a0f}.fv{background:#86ff5c;color:#0a0a0f}.fa{background:#ffe600;color:#0a0a0f}
+</style>
+<body><div class="izq"><div class="marca"><svg viewBox="0 0 34 34" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3 30 8v9c0 8-6 12-13 14C10 29 4 25 4 17V8z"/><path d="M19.500 7.500 11 18.500h5l-2 8.500 9-12h-5.500z" fill="#0a0a0f" stroke="none"/></svg>Prestrike</div>
+<h1 data-en="Before it hits you.">Antes de que te pegue.</h1>
+<p data-en="Tells you which flaws your server has and which ones are already used in attacks. Your data never leaves your machine.">Te dice qué fallas tiene tu servidor y cuáles ya se usan en ataques. Tus datos no salen de tu máquina.</p></div>
+<div class="der">
+<div class="fila"><header>Windows Server 2019<span class="fr" data-en="Urgent">Urgente</span></header><div class="v"><div class="r"><small data-en="installed">instalada</small>17763.9487</div><i>&lt;</i><div><small data-en="fixed">corregida</small>17763.9625</div></div></div>
+<div class="fila"><header>SQL Server 2022<span class="fa" data-en="Missing patches">Faltan parches</span></header><div class="v"><div class="r"><small data-en="installed">instalada</small>16.0.4300.1</div><i>&lt;</i><div><small data-en="fixed">corregida</small>16.0.4335.5</div></div></div>
+<div class="fila"><header>openssl · Ubuntu 24.04<span class="fv" data-en="Up to date">Al día</span></header><div class="v"><div><small data-en="installed">instalada</small>3.0.13-3.18</div><i>=</i><div><small data-en="fixed">corregida</small>3.0.13-3.18</div></div></div>
+</div>
+<script>const q=location.search;if(q.includes("en"))document.querySelectorAll("[data-en]").forEach(e=>e.textContent=e.dataset.en);const h=document.querySelector("h1");h.dataset.t=h.textContent;if(q.includes("previa"))document.body.className="previa"</script>
