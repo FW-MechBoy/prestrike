@@ -39,7 +39,7 @@ class Pruebas(unittest.TestCase):
                 with mock.patch.dict(os.environ, entorno, clear=True):
                     self.assertEqual(idioma_del_sistema(), esperado)
         for idioma, texto in (("es", "no es un nombre"), ("en", "is not a name")):
-            with mock.patch("sys.argv", ["prestrike", "--lang", idioma, "--linux", "a;b,c"]), contextlib.redirect_stderr(io.StringIO()) as dijo, self.assertRaises(SystemExit):
+            with mock.patch("sys.argv", ["prestrike", "--lang", idioma, "--linux", "a/b"]), contextlib.redirect_stderr(io.StringIO()) as dijo, self.assertRaises(SystemExit):
                 comando.main()
             self.assertIn(texto, dijo.getvalue())
 
