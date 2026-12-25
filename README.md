@@ -1,8 +1,8 @@
+<p align="center"><a href="README.md"><img alt="Español" src="https://img.shields.io/badge/Espa%C3%B1ol-FFE600?style=for-the-badge"></a> <a href="README.en.md"><img alt="English" src="https://img.shields.io/badge/English-2B2B3D?style=for-the-badge"></a></p>
+
 <p align="center"><img src="docs/capturas/portada.es.png" alt="Antes de que te pegue. Compara la versión instalada con la versión corregida."></p>
 
 <h1 align="center">Prestrike</h1>
-
-<p align="center"><b>Español</b> · <a href="README.en.md">English</a></p>
 
 <p align="center">
   <a href="https://github.com/FW-MechBoy/prestrike/actions/workflows/pruebas.yml"><img alt="Pruebas" src="https://github.com/FW-MechBoy/prestrike/actions/workflows/pruebas.yml/badge.svg"></a>
@@ -11,7 +11,7 @@
   <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/Licencia-MIT-FF2E88"></a>
 </p>
 
-Sale una vulnerabilidad nueva y la pregunta es siempre la misma: ¿a mis servidores les afecta? Este programa lo contesta comparando la versión instalada con la lista oficial del fabricante. El informe empieza por **lo que está por pegarte**: las fallas de tus servidores que ya se usan en ataques o que tienen más chance de usarse en los próximos 30 días. Después, qué instalar en cada uno.
+Sale una vulnerabilidad nueva y la pregunta es siempre la misma: ¿a mis servidores les afecta? Este programa lo contesta comparando la versión instalada con la lista oficial del fabricante. El informe empieza por **lo que está por pegarte**: las vulnerabilidades de tus servidores que ya se usan en ataques o que tienen más chance de usarse en los próximos 30 días. Después, qué instalar en cada uno.
 
 Es gratis, de código abierto y no pide cuentas ni claves. Los datos de tus servidores no salen de tu máquina: el programa baja las listas públicas enteras y compara ahí.
 
@@ -67,9 +67,9 @@ La carpeta `ejemplo` trae cuatro servidores ficticios. En Linux el comando suele
 
 En Windows se abre en la misma ventana; en Linux, en el navegador. Al imprimirlo o guardarlo en PDF sale en fondo blanco. El detalle completo queda en `detalle.csv`. Sale en el idioma del sistema; con `--idioma es` o `--idioma en` lo elegís.
 
-De cada servidor muestra qué instalar y todas sus fallas, una por una: gravedad, qué necesita quien ataca, probabilidad de que se use y el enlace a la nota oficial.
+De cada servidor muestra qué instalar y todas sus vulnerabilidades, una por una: gravedad, qué necesita quien ataca, probabilidad de que se use y el enlace a la nota oficial.
 
-<img src="docs/capturas/detalle.es.png" alt="Detalle de un servidor ficticio: qué parche instalar y la lista de todas sus fallas con su enlace oficial">
+<img src="docs/capturas/detalle.es.png" alt="Detalle de un servidor ficticio: qué parche instalar y la lista de todas sus vulnerabilidades con su enlace oficial">
 
 ## Cómo se usa
 
@@ -129,7 +129,7 @@ Aparecen todos los días, así que las listas se bajan de nuevo en cada revisió
 
 | Fuente | Qué aporta | Cada cuánto cambia |
 | --- | --- | --- |
-| [Microsoft](https://msrc.microsoft.com/update-guide) | Qué fallas tiene cada versión de Windows y SQL Server, y qué parche las corrige | El segundo martes de cada mes, y en el momento si hay una urgencia |
+| [Microsoft](https://msrc.microsoft.com/update-guide) | Qué vulnerabilidades tiene cada versión de Windows y SQL Server, y qué parche las corrige | El segundo martes de cada mes, y en el momento si hay una urgencia |
 | [Canonical](https://ubuntu.com/security/notices) | Lo mismo, para cada paquete de Ubuntu | Casi todos los días hábiles |
 | [Debian](https://security-tracker.debian.org/tracker/) | Lo mismo, para cada paquete de Debian | Todos los días |
 | [Arch](https://security.archlinux.org/) | Lo mismo, pero la lista no está completa | Cada tanto |
@@ -137,7 +137,7 @@ Aparecen todos los días, así que las listas se bajan de nuevo en cada revisió
 | [CISA](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) | Cuáles ya se usan en ataques | Apenas se confirma un ataque |
 | [EPSS](https://www.first.org/epss/) | Qué probabilidad tiene cada una de usarse en los próximos 30 días | Todos los días |
 
-Por eso una falla que ayer no era urgente puede serlo hoy sin que hayas tocado el servidor: alcanza con que alguien empiece a usarla.
+Por eso una vulnerabilidad que ayer no era urgente puede serlo hoy sin que hayas tocado el servidor: alcanza con que alguien empiece a usarla.
 
 ## Qué revisa
 
@@ -149,7 +149,7 @@ Por eso una falla que ayer no era urgente puede serlo hoy sin que hayas tocado e
 | Red Hat, Oracle Linux, Rocky y Alma, desde la versión 8; Fedora y Amazon Linux | Lo que contesta `dnf` en el propio servidor |
 | SUSE y openSUSE | Lo que contesta `zypper` en el propio servidor |
 | Arch | Versión de cada paquete, contra la lista de Arch. Lo que figura falta de verdad, pero puede haber más: nunca se da por "Al día" |
-| CentOS | Se lee, pero sus repositorios no publican qué fallas corrigen: queda "Sin confirmar" |
+| CentOS | Se lee, pero sus repositorios no publican qué vulnerabilidades corrigen: queda "Sin confirmar" |
 | Todos | [Catálogo de CISA](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) de vulnerabilidades que ya se usan en ataques, y [EPSS](https://www.first.org/epss/) de FIRST, que estima la probabilidad de ataque a 30 días |
 
 ## Lo que no puede asegurar, lo dice
@@ -158,10 +158,10 @@ La probabilidad es una estimación estadística para todo el mundo, no una predi
 
 Un servidor que no se puede comparar figura como "Sin confirmar", nunca como "Al día".
 
-- **Fuera de soporte:** aunque tenga el último parche, puede haber fallas que nadie va a corregir.
+- **Fuera de soporte:** aunque tenga el último parche, puede haber vulnerabilidades que nadie va a corregir.
 - **Parches en caliente de Windows:** el número de versión no alcanza, y quedan para revisar a mano.
-- **Funciones de Windows que no están instaladas:** se cuentan aparte. Una falla de DNS no es urgente si el servidor no es DNS.
-- **Núcleo de Linux:** cuentan las fallas del que está corriendo. En Oracle Linux, las del otro núcleo instalado van aparte.
+- **Funciones de Windows que no están instaladas:** se cuentan aparte. Una vulnerabilidad de DNS no es urgente si el servidor no es DNS.
+- **Núcleo de Linux:** cuentan las vulnerabilidades del que está corriendo. En Oracle Linux, las del otro núcleo instalado van aparte.
 - **Ubuntu Pro:** lo que solo se corrige con la suscripción también se cuenta aparte.
 
 No revisa las aplicaciones instaladas por separado, .NET, Office ni lo compilado a mano.

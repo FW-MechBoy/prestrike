@@ -1,8 +1,8 @@
+<p align="center"><a href="README.md"><img alt="Español" src="https://img.shields.io/badge/Espa%C3%B1ol-2B2B3D?style=for-the-badge"></a> <a href="README.en.md"><img alt="English" src="https://img.shields.io/badge/English-FFE600?style=for-the-badge"></a></p>
+
 <p align="center"><img src="docs/capturas/portada.en.png" alt="Before it hits you. Compares the installed version with the fixed version."></p>
 
 <h1 align="center">Prestrike</h1>
-
-<p align="center"><a href="README.md">Español</a> · <b>English</b></p>
 
 <p align="center">
   <a href="https://github.com/FW-MechBoy/prestrike/actions/workflows/pruebas.yml"><img alt="Tests" src="https://github.com/FW-MechBoy/prestrike/actions/workflows/pruebas.yml/badge.svg"></a>
