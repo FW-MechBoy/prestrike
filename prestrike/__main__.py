@@ -29,7 +29,7 @@ from typing import Any
 
 from . import linux, motor
 from .informe import COLOR, Informe, estado
-from .textos import LOGO, tramos
+from .textos import LOGO, TEXTOS, explicar, idioma_del_sistema, tramos
 
 AQUI = Path(__file__).resolve().parent.parent
 
@@ -91,7 +91,7 @@ def recolectar_dominio(carpeta: Path, ou: str, leyo: Callable[[str, str, int], N
             else:
                 otras.append(linea.strip())
     if p.returncode:
-        raise OSError(" ".join(otras))
+        raise OSError("sin_equipos") if p.returncode == 4 else OSError("sin_dominio", " ".join(otras))
     return [x for x in ajenos if re.fullmatch(linux.DIRECCION, x[0]) and re.fullmatch(linux.DIRECCION, x[1])], total
 
 
@@ -220,27 +220,30 @@ def pedir_listas(t: dict[str, str], programado: bool) -> dict[str, Any]:
 
 
 def main() -> int:
-    p = argparse.ArgumentParser(prog="prestrike", description="Confirma qué vulnerabilidades tiene un servidor por su versión instalada.")
-    p.add_argument("carpeta", nargs="?", type=Path, help="carpeta con los archivos «versiones-…»; sin ella, revisa esta máquina")
-    p.add_argument("--dominio", "--domain", nargs="?", const="", metavar="OU", help="revisa todos los equipos del dominio, o solo los de una OU")
-    p.add_argument("--linux", default="", metavar="EQUIPOS", help="suma servidores Linux por nombre o IP, separados por comas; se leen por SSH")
-    p.add_argument("--usuario", "--user", default="", help="con qué usuario entrar a los Linux, si no alcanza con la sesión de Windows; la contraseña se pregunta, y programado usa las llaves SSH")
-    p.add_argument("--consola", "--tui", action="store_true", help="ver el informe a pantalla completa en la terminal")
-    p.add_argument("--titulo", "--title", default="", help="nombre que encabeza el informe")
-    p.add_argument("--salida", "--output", type=Path, default=Path("informe"), help="dónde dejar el informe (por defecto, «informe»)")
-    p.add_argument("--idioma", "--lang", choices=("es", "en"), default="es", help="idioma del informe")
-    p.add_argument("--programado", "--scheduled", action="store_true", help="para correrlo solo: no pregunta ni abre el navegador")
-    p.add_argument("--avisar", "--notify", action="store_true", help="como --programado, y avisa si aparece algo nuevo por usarse en ataques o si no se pudo revisar")
+    antes = argparse.ArgumentParser(add_help=False, allow_abbrev=False)          # la ayuda también sale en el idioma pedido
+    idioma = antes.add_argument("--idioma", "--lang", choices=("es", "en"), default=idioma_del_sistema(), help=argparse.SUPPRESS)
+    h = TEXTOS[antes.parse_known_args()[0].idioma]["ayuda"]
+    idioma.help = h["idioma"]
+    p = argparse.ArgumentParser(prog="prestrike", description=h["que"], parents=[antes])
+    p.add_argument("carpeta", nargs="?", type=Path, help=h["carpeta"])
+    p.add_argument("--dominio", "--domain", nargs="?", const="", metavar="OU", help=h["dominio"])
+    p.add_argument("--linux", default="", metavar="HOSTS", help=h["linux"])
+    p.add_argument("--usuario", "--user", default="", help=h["usuario"])
+    p.add_argument("--consola", "--tui", action="store_true", help=h["consola"])
+    p.add_argument("--titulo", "--title", default="", help=h["titulo"])
+    p.add_argument("--salida", "--output", type=Path, default=Path("informe"), help=h["salida"])
+    p.add_argument("--programado", "--scheduled", action="store_true", help=h["programado"])
+    p.add_argument("--avisar", "--notify", action="store_true", help=h["avisar"])
     a = p.parse_args()
     a.programado |= a.avisar
     if a.dominio is not None and (a.carpeta or os.name != "nt"):
-        p.error("--dominio va sin carpeta y se corre desde un Windows del dominio")
+        p.error(h["sin_carpeta"])
     if a.linux and a.carpeta:
-        p.error("--linux va sin carpeta")
+        p.error(h["linux_sin_carpeta"])
     try:
         acceso = linux.Acceso.desde(a.linux, a.usuario, "")
     except ValueError as e:
-        p.error(str(e))
+        p.error(explicar(TEXTOS[a.idioma], e))
     informe = Informe(a.idioma)
     if os.name == "nt" and not a.programado and not a.consola and not a.usuario and not a.linux and (sys.stdout is None or sys.stdout.isatty()):          # desde el menú Inicio no hay consola
         return en_ventana(informe, a)
@@ -257,9 +260,9 @@ def main() -> int:
             print(t["leyendo"], flush=True)
         equipos, antes = revisar(informe, a, listas, a.dominio, a.salida, acceso)
     except Exception as e:  # noqa: BLE001 - un corte sin atrapar termina en 1, que acá quiere decir «encontró fallas»
-        print(t["error"].format(e=e), file=sys.stderr)
+        print(t["error"].format(e=explicar(t, e)), file=sys.stderr)
         if a.avisar:
-            avisar("Prestrike: " + t["error"].format(e=e), 2)
+            avisar("Prestrike: " + t["error"].format(e=explicar(t, e)), 2)
         return 2
     for r in equipos:
         print(t["linea"].format(equipo=r["equipo"], estado=color(t[estado(r)].lower(), COLOR[estado(r)]), n=informe.n(len(r["confirmadas"]))))

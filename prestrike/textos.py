@@ -1,6 +1,9 @@
 """Todo lo que se lee en el informe y en la consola, en los dos idiomas. Una prueba falla si a uno le falta algo."""
 
+import ctypes
+import os
 import re
+from typing import Any
 
 LOGO = ("██████╗ ██████╗ ███████╗███████╗████████╗██████╗ ██╗██╗  ██╗███████╗",
         "██╔══██╗██╔══██╗██╔════╝██╔════╝╚══██╔══╝██╔══██╗██║██║ ██╔╝██╔════╝",
@@ -15,9 +18,33 @@ def tramos(linea: str) -> list[tuple[str, str]]:
     return [(x, "ambar" if x[0] == "█" else "rojo") for x in re.findall("█+|[^█]+", linea)]
 
 
+
+def idioma_del_sistema() -> str:
+    """Español si el sistema está en español; si no, inglés."""
+    if os.name == "nt":
+        return "es" if ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF == 0x0A else "en"
+    return "es" if next((v for k in ("LC_ALL", "LC_MESSAGES", "LANG") if (v := os.environ.get(k))), "").startswith("es") else "en"
+
+
+def explicar(t: dict[str, Any], e: Exception) -> str:
+    """Los errores propios traen la clave del texto; los demás, lo que diga el sistema."""
+    clave, *datos = e.args or ("",)
+    return t[clave].format(*datos) if isinstance(clave, str) and clave in t else str(e)
+
+
 TEXTOS = {
     "es": {
         "titulo": "Vulnerabilidades confirmadas",
+        "ayuda": {"que": "Confirma qué vulnerabilidades tiene un servidor por su versión instalada.", "carpeta": "carpeta con los archivos «versiones-…»; sin ella, revisa esta máquina",
+                  "dominio": "revisa todos los equipos del dominio, o solo los de una OU", "linux": "suma servidores Linux por nombre o IP, separados por comas; se leen por SSH",
+                  "usuario": "con qué usuario entrar a los Linux, si no alcanza con la sesión de Windows; la contraseña se pregunta, y programado usa las llaves SSH",
+                  "consola": "ver el informe a pantalla completa en la terminal", "titulo": "nombre que encabeza el informe", "salida": "dónde dejar el informe (por defecto, «informe»)",
+                  "idioma": "idioma del informe (por defecto, el del sistema)", "programado": "para correrlo solo: no pregunta ni abre el navegador",
+                  "avisar": "como --programado, y avisa si aparece algo nuevo por usarse en ataques o si no se pudo revisar",
+                  "sin_carpeta": "--dominio va sin carpeta y se corre desde un Windows del dominio", "linux_sin_carpeta": "--linux va sin carpeta"},
+        "mal_equipo": "«{}» no es un nombre ni una IP", "mal_usuario": "«{}» no es un usuario",
+        "sin_ssh": "Falta el cliente OpenSSH en este equipo. En Windows se agrega desde Características opcionales.",
+        "sin_dominio": "No se pudo leer el dominio. Esta PC tiene que estar unida a él, o la OU no existe. {}", "sin_equipos": "No hay equipos habilitados para leer.",
         "lema": "Antes de que te pegue.", "lema_txt": "Te dice qué fallas tiene tu servidor y cuáles ya se usan en ataques. Tus datos no salen de tu máquina.",
         "instalada": "instalada", "corregida": "corregida",
         "ventana": {
@@ -89,6 +116,16 @@ TEXTOS = {
     },
     "en": {
         "titulo": "Confirmed vulnerabilities",
+        "ayuda": {"que": "Confirms which vulnerabilities a server has, based on its installed version.", "carpeta": "folder with the “versiones-…” files; without it, checks this machine",
+                  "dominio": "checks every computer in the domain, or only those in an OU", "linux": "adds Linux servers by name or IP, separated by commas; they are read over SSH",
+                  "usuario": "user to log in to the Linux servers, if the Windows session is not enough; the password is asked, and scheduled runs use the SSH keys",
+                  "consola": "show the report in full screen in the terminal", "titulo": "name at the top of the report", "salida": "where to leave the report (default: “informe”)",
+                  "idioma": "report language (default: the system's)", "programado": "to run it unattended: it does not ask or open the browser",
+                  "avisar": "like --scheduled, and warns if something new is about to be used in attacks or if it could not check",
+                  "sin_carpeta": "--domain takes no folder and runs from a Windows computer in the domain", "linux_sin_carpeta": "--linux takes no folder"},
+        "mal_equipo": "“{}” is not a name or an IP", "mal_usuario": "“{}” is not a user",
+        "sin_ssh": "The OpenSSH client is missing on this computer. On Windows, add it from Optional features.",
+        "sin_dominio": "The domain could not be read. This PC must be joined to it, or the OU does not exist. {}", "sin_equipos": "There are no enabled computers to read.",
         "lema": "Before it hits you.", "lema_txt": "Tells you which flaws your server has and which ones are already used in attacks. Your data never leaves your machine.",
         "instalada": "installed", "corregida": "fixed",
         "ventana": {

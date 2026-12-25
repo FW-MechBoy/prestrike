@@ -33,11 +33,11 @@ if ($Equipos) {
         }
         if (-not $leidos) { throw $falla }
     } catch {
-        [Console]::Error.WriteLine("No se pudo leer el dominio. Esta PC tiene que estar unida a el, o la OU no existe. $($_.Exception.Message)")
+        [Console]::Error.WriteLine("No se pudo leer el dominio: $($_.Exception.Message)")
         exit 3
     }
 }
-if (-not $lista.Count) { [Console]::Error.WriteLine('No hay equipos habilitados para leer.'); exit 3 }
+if (-not $lista.Count) { [Console]::Error.WriteLine('No hay equipos habilitados para leer.'); exit 4 }
 New-Item -ItemType Directory -Force $Destino | Out-Null
 $Destino = (Resolve-Path $Destino).ProviderPath
 

@@ -18,7 +18,7 @@ It is free, open source and needs no accounts or keys. Your server data never le
 ## Install it on Windows
 
 1. Download the [ZIP](https://github.com/FW-MechBoy/prestrike/archive/refs/heads/main.zip) and extract it.
-2. Open a terminal in that folder, run `.\instalar.cmd -Idioma en` and accept the administrator prompt. Since it was downloaded, Windows may ask you to confirm. The installer's own messages are in Spanish; the report and the alerts are in English.
+2. Double-click `instalar.cmd` and accept the administrator prompt. Since it was downloaded, Windows may ask you to confirm.
 
 You do not need Python: the installer downloads the official one from python.org, checks that it is the right one and uses it only for this. It works on Windows 10, 11 and Windows Server 2016 or later.
 
@@ -30,7 +30,24 @@ To check at any time, search for **Prestrike** in the Start menu:
 
 If the computer is in a domain, there you choose between the whole domain and only that computer. The window is served by your own machine: it only connects to download the lists and to read the computers you chose. It finds the Linux computers on its own, through the domain accounts and DNS: it does not ask for a user or password. After the first time, just open Prestrike and it checks everything.
 
-Another time: `.\instalar.cmd -Idioma en -Hora 07:30`. To remove it: Installed apps, or `.\instalar.cmd -Quitar`. If you reach the internet through a proxy, set the system variable `HTTPS_PROXY`.
+Another time: `.\instalar.cmd -Hora 07:30`. To remove it: Installed apps, or `.\instalar.cmd -Quitar`. If you reach the internet through a proxy, set the system variable `HTTPS_PROXY`.
+
+It uses the language of Windows: Spanish, or English on any other. To choose: `.\instalar.cmd -Idioma en`.
+
+## Install it on Linux
+
+```
+git clone https://github.com/FW-MechBoy/prestrike.git
+sudo sh prestrike/instalar.sh
+```
+
+Then, to check the server, type `prestrike`. It shows everything in the terminal, with no desktop or browser:
+
+<img src="docs/capturas/terminal.en.png" alt="The report in full screen on a Linux terminal: what is about to hit you and the list of servers">
+
+Move with the arrows, open a server with ENTER and press `/` to search for a CVE, a computer or a patch on the current screen.
+
+It also checks on its own **every day at 9** and leaves the warning in the system log (`journalctl -t prestrike`). It uses the system's Python, 3.9 or newer. Another time: `--time 07:30`. To remove it: `sudo sh /opt/prestrike/instalar.sh --remove`.
 
 ## Try it without installing
 
@@ -48,7 +65,7 @@ The `ejemplo` folder has four made-up servers. On Linux the command is usually `
 
 <img src="docs/capturas/informe.en.png" alt="Report with four made-up servers: how many have missing patches, what to do first and the details of each one">
 
-On Windows it opens in the same window; on Linux, in the browser. Printed or saved as PDF, it comes out on a white background. The full detail is in `detalle.csv`.
+On Windows it opens in the same window; on Linux, in the browser. Printed or saved as PDF, it comes out on a white background. The full detail is in `detalle.csv`. It uses the system language; choose it with `--lang en` or `--lang es`.
 
 For each server it shows what to install and every flaw, one by one: severity, what an attacker needs, how likely it is to be used and a link to the official note.
 
@@ -82,9 +99,7 @@ Any computer that could not be read shows as "Not confirmed", with the reason. W
 
 **In the terminal, without a desktop**
 
-<img src="docs/capturas/terminal.en.png" alt="The report in full screen on a Linux terminal: what is about to hit you and the list of servers">
-
-On a Linux without a desktop it opens on its own at the end; `--tui` always asks for it. Move with the arrows, open a server with ENTER and press `/` to search for a CVE, a computer or a patch on the current screen. It also works on Windows with `--tui`, handy on a server without a desktop.
+Without installing, on a Linux without a desktop it opens on its own at the end; `--tui` always asks for it. It also works on Windows with `--tui`, handy on a server without a desktop.
 
 **Several separate servers, or those without Python**
 
@@ -106,12 +121,7 @@ On a Linux without a desktop it opens on its own at the end; `--tui` always asks
 
 **See what was fixed:** repeat the check with the same `--output`. The report says how many were fixed, how many are still open and how many are new.
 
-**Get warned on Linux:** schedule it once a day. With `--scheduled` it does not ask: it downloads the new lists and checks. It exits with 1 if anything is urgent or high risk, so your monitoring or an email can warn you.
-
-```
-# Linux, every day at 7 (crontab -e)
-0 7 * * * cd /opt/prestrike && python3 -m prestrike --lang en --scheduled || echo "There are flaws to look at"
-```
+**Get warned without the installer:** schedule `python3 -m prestrike --scheduled` once a day. It does not ask: it downloads the new lists and checks. It exits with 1 if anything is urgent or high risk, so your monitoring or an email can warn you.
 
 ## Where the vulnerabilities come from
 

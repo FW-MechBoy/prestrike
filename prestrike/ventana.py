@@ -21,6 +21,7 @@ from typing import Any
 
 from .informe import CSS, MARCA
 from .linux import Acceso
+from .textos import explicar
 
 RECUERDO = Path(os.environ.get("LOCALAPPDATA", tempfile.gettempdir())) / "Prestrike" / "linux.json"
 SIN_SENALES = 150          # segundos: con la ventana minimizada, el navegador avisa una vez por minuto
@@ -205,7 +206,7 @@ class Ventana:
         try:
             acceso = Acceso.desde(equipos, usuario, clave or clave_guardada(usuario.strip()))
         except ValueError as e:
-            self.error = str(e)
+            self.error = explicar(self.t, e)
             return
         acceso.comprobada = comprobada
         if not clave and acceso.clave and recordado().get("comprobada"):          # la guardada: puede haber cambiado en el dominio
@@ -254,7 +255,7 @@ class Ventana:
                 recordar({k: v for k, v in recordado().items() if k not in ("clave", "usuario")})
             self.fase = "listo"
         except Exception as e:  # noqa: BLE001 - la persona solo ve la ventana: cualquier falla se dice ahí
-            self.error, self.codigo, self.fase = self.t["error"].format(e=e), 2, "inicio"
+            self.error, self.codigo, self.fase = self.t["error"].format(e=explicar(self.t, e)), 2, "inicio"
 
     def _con_botones(self) -> str:
         v = self.t["ventana"]

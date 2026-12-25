@@ -60,6 +60,19 @@ jobs:
           print([(v["cve"], v["parche"]) for v in arch["confirmadas"]], arch["sin_confirmar"], centos["sin_confirmar"])
           assert arch["confirmadas"] and centos["sin_confirmar"] == [("sin_avisos", "")]          # un CentOS sin avisos no es un CentOS al dia
           FIN
+      - name: Se instala en Linux, revisa solo y se saca sin dejar restos
+        if: runner.os == 'Linux'
+        run: |
+          LANG=C.UTF-8 sudo -E sh instalar.sh --time 07:30 | tee dijo.txt; grep -q 'type: prestrike' dijo.txt; rm dijo.txt
+          systemctl list-timers prestrike.timer --no-pager; systemctl is-active prestrike.timer
+          sudo systemctl start prestrike.service          # espera a que termine; con fallas urgentes tambien es un final bueno
+          journalctl -u prestrike.service --no-pager | tail -5
+          sudo test -s /opt/prestrike/informe/informe.html
+          test "$(stat -c %a /opt/prestrike/informe)" = 700
+          cd /tmp && prestrike --programado | tail -2          # sin sudo: lo pide solo
+          sudo sh /opt/prestrike/instalar.sh --remove
+          for x in /opt/prestrike /usr/local/bin/prestrike /etc/systemd/system/prestrike.timer /etc/systemd/system/prestrike.service; do test ! -e "$x"; done
+          ! systemctl cat prestrike.timer 2>/dev/null
       - name: Entra por SSH con contraseña a un Linux de verdad
         if: runner.os == 'Linux'
         run: |

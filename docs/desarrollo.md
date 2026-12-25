@@ -7,6 +7,7 @@
 | `prestrike/__main__.py` | El comando |
 | `recolectores/` | Lo que corre en cada servidor: `recolectar.ps1` y `recolectar.sh`. `recolectar_dominio.ps1` corre el primero en todos los equipos del dominio, `recolectar_wmi.ps1` lee los que no tienen WinRM, y `buscar_dns.ps1` trae del DNS los nombres sin cuenta |
 | `instalar.cmd`, `instalar.ps1` | El instalador de Windows. Para cambiar de Python hay que actualizar la dirección y la huella SHA-256 |
+| `instalar.sh` | El instalador de Linux: el comando `prestrike` y la revisión diaria, con systemd o cron |
 | `prestrike/motor.py` | Baja las listas oficiales y compara las versiones |
 | `prestrike/linux.py` | Lee los Linux por SSH con `recolectar.sh` |
 | `prestrike/informe.py`, `informe.css` | La página del informe y el CSV |

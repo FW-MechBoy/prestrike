@@ -40,9 +40,9 @@ class Acceso:
     def desde(cls, equipos: str, usuario: str, clave: str) -> Acceso:
         lista, usuario = list(dict.fromkeys(re.split(r"[\s,;]+", equipos.strip()))) if equipos.strip() else [], usuario.strip()
         if malos := [e for e in lista if not re.fullmatch(DIRECCION, e)]:
-            raise ValueError(f"«{malos[0]}» no es un nombre ni una IP")
+            raise ValueError("mal_equipo", malos[0])
         if usuario and not re.fullmatch(r"[A-Za-z0-9_][\w.@\\-]*", usuario):
-            raise ValueError(f"«{usuario}» no es un usuario")
+            raise ValueError("mal_usuario", usuario)
         return cls(lista, usuario, clave)
 
 
@@ -142,7 +142,7 @@ def leer(equipos: list[tuple[str, str, str]], acceso: Acceso, carpeta: Path, ley
     """equipos: nombre (vacío si se sumó por dirección), dirección y sistema según el dominio."""
     ssh, sesion = shutil.which("ssh"), _sesion()
     if equipos and acceso.usuario and not ssh:
-        raise OSError("Falta el cliente OpenSSH en este equipo. En Windows se agrega desde Características opcionales.")
+        raise OSError("sin_ssh")
     usados, candado = {n for n, _, _ in equipos if n}, threading.Lock()
     turno, entro, rechazos = threading.Lock(), acceso.comprobada, {}
     dominio = os.environ.get("USERDNSDOMAIN", "").lower()

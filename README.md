@@ -32,6 +32,23 @@ Si el equipo está en un dominio, ahí elegís entre todo el dominio y solo ese 
 
 Otra hora: `instalar.cmd -Hora 07:30`. Para sacarlo: Aplicaciones instaladas, o `instalar.cmd -Quitar`. Si salís a internet por un proxy, definí la variable de sistema `HTTPS_PROXY`.
 
+El idioma es el de Windows: español, o inglés en cualquier otro. Para elegirlo: `instalar.cmd -Idioma en`.
+
+## Instalarlo en Linux
+
+```
+git clone https://github.com/FW-MechBoy/prestrike.git
+sudo sh prestrike/instalar.sh
+```
+
+Después, para revisar el servidor, escribí `prestrike`. Muestra todo en la terminal, sin escritorio ni navegador:
+
+<img src="docs/capturas/terminal.es.png" alt="El informe a pantalla completa en una terminal de Linux: lo que está por pegarte y la lista de servidores">
+
+Con las flechas te movés, con ENTER entrás a un servidor y con `/` buscás una CVE, un equipo o un parche en la pantalla que estés mirando.
+
+También queda revisando solo **todos los días a las 9**, y deja el aviso en el registro del sistema (`journalctl -t prestrike`). Usa el Python del sistema, 3.9 o más nuevo. Otra hora: `--hora 07:30`. Para sacarlo: `sudo sh /opt/prestrike/instalar.sh --quitar`.
+
 ## Probalo sin instalar
 
 Solo necesitás [Python 3.9](https://www.python.org/downloads/) o más nuevo: Ubuntu 22.04, Rocky 9 y los que siguen ya lo traen. No hay bibliotecas que instalar.
@@ -48,7 +65,7 @@ La carpeta `ejemplo` trae cuatro servidores ficticios. En Linux el comando suele
 
 <img src="docs/capturas/informe.es.png" alt="Informe con cuatro servidores ficticios: cuántos tienen parches pendientes, qué hacer primero y el detalle de cada uno">
 
-En Windows se abre en la misma ventana; en Linux, en el navegador. Al imprimirlo o guardarlo en PDF sale en fondo blanco. El detalle completo queda en `detalle.csv`. Con `--idioma en` sale en inglés.
+En Windows se abre en la misma ventana; en Linux, en el navegador. Al imprimirlo o guardarlo en PDF sale en fondo blanco. El detalle completo queda en `detalle.csv`. Sale en el idioma del sistema; con `--idioma es` o `--idioma en` lo elegís.
 
 De cada servidor muestra qué instalar y todas sus fallas, una por una: gravedad, qué necesita quien ataca, probabilidad de que se use y el enlace a la nota oficial.
 
@@ -82,9 +99,7 @@ El que no se pudo leer figura como "Sin confirmar", con el motivo. Los Windows q
 
 **En la terminal, sin escritorio**
 
-<img src="docs/capturas/terminal.es.png" alt="El informe a pantalla completa en una terminal de Linux: lo que está por pegarte y la lista de servidores">
-
-En un Linux sin escritorio se abre sola al terminar; con `--consola` la pedís siempre. Con las flechas te movés, con ENTER entrás a un servidor y con `/` buscás una CVE, un equipo o un parche en la pantalla que estés mirando. En Windows también anda con `--consola`, útil en un servidor sin escritorio.
+Sin instalar, en un Linux sin escritorio se abre sola al terminar; con `--consola` la pedís siempre. En Windows también anda con `--consola`, útil en un servidor sin escritorio.
 
 **Varios servidores sueltos, o los que no tienen Python**
 
@@ -106,12 +121,7 @@ En un Linux sin escritorio se abre sola al terminar; con `--consola` la pedís s
 
 **Ver qué se corrigió:** repetí la revisión con la misma `--salida`. El informe dice cuántas se corrigieron, cuántas siguen y cuántas son nuevas.
 
-**Que avise solo en Linux:** programalo una vez por día. Con `--programado` no pregunta: baja las listas nuevas y revisa. Termina con 1 si hay algo urgente o de riesgo alto, así tu monitoreo o un correo pueden avisarte.
-
-```
-# Linux, todos los días a las 7 (crontab -e)
-0 7 * * * cd /opt/prestrike && python3 -m prestrike --programado || echo "Hay fallas para mirar"
-```
+**Sin el instalador, que avise solo:** programá `python3 -m prestrike --programado` una vez por día. No pregunta: baja las listas nuevas y revisa. Termina con 1 si hay algo urgente o de riesgo alto, así tu monitoreo o un correo pueden avisarte.
 
 ## De dónde salen las vulnerabilidades
 

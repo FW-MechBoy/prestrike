@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import os
 import subprocess
@@ -14,7 +16,7 @@ from unittest import mock
 from prestrike import __main__ as comando
 from prestrike import motor
 from prestrike.informe import Informe, estado
-from prestrike.textos import TEXTOS
+from prestrike.textos import TEXTOS, idioma_del_sistema
 from prestrike.ventana import Ventana
 
 try:
@@ -30,6 +32,16 @@ EJEMPLO = Path(__file__).parent.parent / "ejemplo"
 class Pruebas(unittest.TestCase):
     def test_los_dos_idiomas_dicen_lo_mismo(self):
         self.assertEqual(TEXTOS["es"].keys(), TEXTOS["en"].keys())
+
+    def test_ingles_salvo_que_el_sistema_este_en_espanol(self):
+        if os.name != "nt":
+            for entorno, esperado in (({"LANG": "es_AR.UTF-8"}, "es"), ({"LANG": "es_AR.UTF-8", "LC_ALL": "C"}, "en"), ({}, "en")):
+                with mock.patch.dict(os.environ, entorno, clear=True):
+                    self.assertEqual(idioma_del_sistema(), esperado)
+        for idioma, texto in (("es", "no es un nombre"), ("en", "is not a name")):
+            with mock.patch("sys.argv", ["prestrike", "--lang", idioma, "--linux", "a;b,c"]), contextlib.redirect_stderr(io.StringIO()) as dijo, self.assertRaises(SystemExit):
+                comando.main()
+            self.assertIn(texto, dijo.getvalue())
 
     def test_el_urgente_va_primero_y_lo_no_comparado_no_figura_al_dia(self):
         for idioma, t in TEXTOS.items():
