@@ -13,6 +13,8 @@
 
 Sale una vulnerabilidad nueva y la pregunta es siempre la misma: ¿a mis servidores les afecta? Este programa lo contesta comparando la versión instalada con la lista oficial del fabricante. El informe empieza por **lo que está por pegarte**: las vulnerabilidades de tus servidores que ya se usan en ataques o que tienen más chance de usarse en los próximos 30 días. Después, qué instalar en cada uno.
 
+▶ Muestro cómo andan mis herramientas en mi [canal de YouTube](https://www.youtube.com/@mechboycloud) · Si te sirvió, dejá una ⭐ así lo encuentra más gente.
+
 Es gratis, de código abierto y no pide cuentas ni claves. Los datos de tus servidores no salen de tu máquina: el programa baja las listas públicas enteras y compara ahí.
 
 ## Instalarlo en Windows

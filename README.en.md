@@ -13,6 +13,8 @@
 
 A new vulnerability comes out and the question is always the same: does it affect my servers? This program answers it by comparing the installed version with the vendor's official list. The report starts with **what is about to hit you**: the flaws on your servers that are already used in attacks or are most likely to be used in the next 30 days. Then, what to install on each one.
 
+▶ I show my tools on my [YouTube channel](https://www.youtube.com/@mechboycloud) (in Spanish) · If it helped you, leave a ⭐ so more people can find it.
+
 It is free, open source and needs no accounts or keys. Your server data never leaves your machine: the program downloads the full public lists and compares them there.
 
 ## Install it on Windows
